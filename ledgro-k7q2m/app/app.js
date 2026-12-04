@@ -46,7 +46,7 @@ function adminEnc(pw,salt){return deriveKey(pw,salt).then(function(k){var iv=cry
 function adminCheck(pw){var r=JSON.parse(localStorage.getItem(AK));return deriveKey(pw,unb64(r.s)).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(r.i)},k,unb64(r.d))})}
 function lockBox(inner){var o=document.getElementById('lock');if(!o){o=document.createElement('div');o.id='lock';document.body.appendChild(o)}
  o.style.cssText='position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#064e3b,#047857);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto';
- o.innerHTML='<div style="background:#fff;border-radius:20px;padding:24px;width:100%;max-width:380px;text-align:center"><div style="font-size:44px">🔐</div><div style="font-size:20px;font-weight:700;margin:6px 0">Ledgro · ليدجرو</div>'+inner+'<div id="lk-e" class="red small mt8"></div></div>';return o}
+ o.innerHTML='<div style="background:#fff;border-radius:20px;padding:24px;width:100%;max-width:380px;text-align:center"><div style="font-size:44px">🔐</div><div style="font-size:20px;font-weight:700;margin:6px 0">Hesabk Pro · حسابك برو</div>'+inner+'<div id="lk-e" class="red small mt8"></div></div>';return o}
 var ADMLINK='<button class="btn btn-grey mt8" id="lk-adm" style="font-size:13px">دخول مدير التطبيق</button>';
 function showLock(selId){
  var pl=profs(),adm=!!localStorage.getItem(AK);
@@ -59,7 +59,7 @@ function showLock(selId){
   if(adm){o=lockBox('<p class="muted">مفيش حسابات على الجهاز ده لسه. مدير التطبيق بس هو اللي يضيف صاحب محل.</p>'+ADMLINK)}
   else{o=lockBox('<p class="muted" style="margin-bottom:14px">ابدأ محلك في دقيقة. بياناتك بتتشفر على موبايلك وماحدش يقدر يشوفها غيرك.</p><input class="input" id="lk-sn" placeholder="اسم المحل" style="margin-bottom:10px"><input class="input" id="lk-on" placeholder="اسم صاحب المحل" style="margin-bottom:10px"><input class="input" id="lk-p" type="password" placeholder="كلمة السر (6 حروف على الأقل)" style="margin-bottom:10px"><input class="input" id="lk-p2" type="password" placeholder="أعد كلمة السر" style="margin-bottom:10px"><p class="muted" style="margin-bottom:10px;color:#b45309">⚠️ لو نسيتها مفيش أي طريقة لاسترجاع البيانات.</p><button class="btn btn-p" id="lk-ok">إنشاء وبدء</button>'+ADMLINK);
    var go1=function(){var pw=$('#lk-p').value,e=$('#lk-e');var sn=$('#lk-sn').value.trim(),on=$('#lk-on').value.trim();if(!sn||!on){e.textContent='اكتب اسم المحل واسم صاحب المحل';return}if(pw.length<6){e.textContent='كلمة السر 6 حروف على الأقل';return}if(pw!==$('#lk-p2').value){e.textContent='الكلمتين مش متطابقتين';return}
-    var l=profs();l.push({id:'main',label:''});localStorage.setItem(PK,JSON.stringify(l));setProf('main');setup(pw).then(function(){db.shop.name=sn;db.shop.owner=on;return encryptNow()}).then(function(){o.remove();render();toast('أهلاً '+on+'. محلك جاهز');notify('settings','🎉 أهلاً بيك في Ledgro','محل '+sn+' جاهز. ابدأ بإضافة أول صنف','settings')})};
+    var l=profs();l.push({id:'main',label:''});localStorage.setItem(PK,JSON.stringify(l));setProf('main');setup(pw).then(function(){db.shop.name=sn;db.shop.owner=on;return encryptNow()}).then(function(){o.remove();render();toast('أهلاً '+on+'. محلك جاهز');notify('settings','🎉 أهلاً بيك في Hesabk Pro','محل '+sn+' جاهز. ابدأ بإضافة أول صنف','settings')})};
    $('#lk-ok').onclick=go1}
  }else{
   setProf(selId);var cur=pl.filter(function(p){return p.id===selId})[0]||{};
