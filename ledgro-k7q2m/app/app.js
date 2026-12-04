@@ -23,7 +23,7 @@ function b64(u){var s='';u=new Uint8Array(u);for(var i=0;i<u.length;i++)s+=Strin
 function unb64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function deriveKey(pw,salt){var enc=new TextEncoder();return crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']).then(function(m){return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:200000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])})}
 function encryptNow(){if(!cryptoKey)return Promise.resolve();var iv=crypto.getRandomValues(new Uint8Array(12));var data=new TextEncoder().encode(JSON.stringify(db));
- return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},cryptoKey,data).then(function(ct){localStorage.setItem(EK,JSON.stringify({s:b64(saltB),i:b64(iv),d:b64(ct)}))})}
+ return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},cryptoKey,data).then(function(ct){try{localStorage.setItem(EK,JSON.stringify({s:b64(saltB),i:b64(iv),d:b64(ct)}))}catch(e){try{toast('⚠️ مفيش مساحة للحفظ. خد نسخة احتياطية حالاً')}catch(e2){}}})}
 function save(){if(!cryptoKey)return;clearTimeout(saveT);saveT=setTimeout(encryptNow,150)}
 window.addEventListener('pagehide',function(){clearTimeout(saveT);encryptNow()});
 function unlock(pw){var raw=JSON.parse(localStorage.getItem(EK));saltB=unb64(raw.s);
@@ -430,11 +430,11 @@ routes.more=function(v){
  v.innerHTML='<div class="card"><div class="bold mb12">بيانات المحل</div><label class="f"><span>اسم المحل</span><input class="input" id="m-n" value="'+esc(s.name)+'"></label><label class="f"><span>اسم صاحب المحل</span><input class="input" id="m-o" value="'+esc(s.owner)+'"></label><div class="f-row"><label class="f"><span>التليفون</span><input class="input" id="m-p" type="tel" value="'+esc(s.phone)+'"></label><label class="f"><span>ضريبة % (0 = بدون)</span><input class="input" id="m-t" type="number" inputmode="decimal" value="'+s.taxRate+'"></label></div><label class="f"><span>العنوان</span><input class="input" id="m-a" value="'+esc(s.address)+'"></label><div class="f-row"><label class="f"><span>حد تنبيه المخزون</span><input class="input" id="m-l" type="number" value="'+s.lowDefault+'"></label><label class="f"><span>تنبيه الفاتورة الكبيرة</span><input class="input" id="m-b" type="number" value="'+db.settings.bigSale+'"></label></div><button class="btn btn-p" id="m-ok">حفظ</button></div>'+
  '<div class="card"><div class="bold mb8">إشعارات صاحب المحل</div>'+sw('sale','كل عملية بيع')+sw('purchase','كل عملية شراء')+sw('payment','الدفعات والتحصيل')+sw('expense','المصروفات')+sw('lowstock','نقص المخزون')+sw('debt','البيع الآجل')+sw('product','الأصناف (إضافة/تعديل/حذف)')+sw('party','العملاء والموردين')+sw('settings','تعديل الإعدادات')+sw('return','المرتجعات والاستبدال')+sw('daily','ملخص اليوم')+'</div>'+
  '<div class="card"><div class="bold mb8">نسخة احتياطية</div><p class="muted mb8">البيانات محفوظة على الجهاز. خد نسخة بشكل دوري.</p><div class="btn-row"><button class="btn btn-line" id="m-ex">تصدير</button><button class="btn btn-line" id="m-im">استيراد</button></div></div>'+
- '<div class="card"><button class="btn btn-line mb8" id="m-pw">🔑 تغيير كلمة السر</button><button class="btn btn-grey mb8" id="m-lk">🔒 قفل التطبيق الآن</button><button class="btn btn-red" id="m-rs">مسح كل البيانات</button></div><div class="center muted">حسابات المحل · الإصدار 1.7</div>';
+ '<div class="card"><button class="btn btn-line mb8" id="m-pw">🔑 تغيير كلمة السر</button><button class="btn btn-grey mb8" id="m-lk">🔒 قفل التطبيق الآن</button><button class="btn btn-red" id="m-rs">مسح كل البيانات</button></div><div class="center muted">حسابات المحل · الإصدار 2.0</div>';
  $('#m-ok').onclick=function(){s.name=$('#m-n').value.trim()||'محلي';s.owner=$('#m-o').value.trim();s.phone=$('#m-p').value.trim();s.address=$('#m-a').value.trim();s.taxRate=num($('#m-t').value);s.lowDefault=num($('#m-l').value);db.settings.bigSale=num($('#m-b').value);save();notify('settings','⚙️ اتعدلت بيانات المحل',s.name,'settings');toast('اتحفظ')};
  $$('[data-n]',v).forEach(function(c){c.onchange=function(){db.settings.notifyOn[c.dataset.n]=c.checked;save()}});
  $('#m-ex').onclick=function(){requirePw(doExport)};
- function doExport(){var j=JSON.stringify(db);if(window.AndroidApp&&window.AndroidApp.saveFile)window.AndroidApp.saveFile('mahal-backup-'+today()+'.json',j);else{var a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(j);a.download='mahal-backup.json';a.click()}};
+ function doExport(){db.settings.lastBackup=Date.now();save();var j=JSON.stringify(db);if(window.AndroidApp&&window.AndroidApp.saveFile)window.AndroidApp.saveFile('mahal-backup-'+today()+'.json',j);else{var a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(j);a.download='mahal-backup.json';a.click()}};
  $('#m-pw').onclick=changePw;
  $('#m-im').onclick=function(){$('#import-file').click()};
  $('#import-file').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d.shop||!d.products)throw 0;db=d;norm();save();toast('تم الاستيراد');goTab('home')}catch(e){toast('الملف غير صالح')}};r.readAsText(f)};
@@ -442,7 +442,8 @@ routes.more=function(v){
  $('#m-rs').onclick=function(){confirmPw('هتمسح كل الأصناف والفواتير والحسابات. متأكد؟','امسح كل حاجة',function(){var id_=EK==='mahal_enc_v1'?'main':EK.replace('mahal_enc_p_','');localStorage.removeItem(EK);localStorage.setItem(PK,JSON.stringify(profs().filter(function(p){return p.id!==id_})));cryptoKey=null;db=fresh();showLock()})}};
 
 /* ===== daily summary ===== */
-function dailySummary(){var td=today();if(db.settings.lastDaily===td)return;var h=new Date().getHours();if(h<21)return;
+function backupNag(){var lb=db.settings.lastBackup||0,fn=db.settings.firstUse;if(!fn){db.settings.firstUse=Date.now();save();return}if(Date.now()-Math.max(lb,fn)>7*864e5&&Date.now()-(db.settings.lastNag||0)>864e5){db.settings.lastNag=Date.now();notify('settings','💾 خد نسخة احتياطية','عدى أسبوع من آخر نسخة. من الإعدادات اختار تصدير نسخة احتياطية.','settings')}}
+function dailySummary(){backupNag();var td=today();if(db.settings.lastDaily===td)return;var h=new Date().getHours();if(h<21)return;
  var t0=startOfDay(),ss=periodSales(t0,t0+DAY);if(!ss.length&&!db.expenses.length)return;
  var rev=ss.reduce(function(x,s){return x+s.total},0),pr=ss.reduce(function(x,s){return x+saleProfit(s)},0);
  var ex=db.expenses.filter(function(e){return e.ts>=t0}).reduce(function(x,e){return x+e.amount},0);
