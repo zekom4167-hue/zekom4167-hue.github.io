@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>حسابات المحل</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Ledgro"><meta name="theme-color" content="#047857"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="tb-right">
+      <button id="tb-back" class="icon-btn hidden" aria-label="رجوع">→</button>
+      <div>
+        <div id="tb-title">حسابات المحل</div>
+        <div id="tb-sub" class="tb-sub"></div>
+      </div>
+    </div>
+    <div class="tb-left">
+      <button id="tb-bell" class="icon-btn" aria-label="الإشعارات">🔔<span id="bell-badge" class="badge hidden"></span></button>
+      <button id="tb-more" class="icon-btn" aria-label="المزيد">⚙️</button>
+    </div>
+  </header>
+
+  <main id="view"></main>
+
+  <nav id="bottomnav">
+    <button data-nav="home" class="nav-btn"><span class="nav-ic">🏠</span><span>الرئيسية</span></button>
+    <button data-nav="invoices" class="nav-btn"><span class="nav-ic">🧾</span><span>الفواتير</span></button>
+    <button data-nav="sale" class="nav-btn nav-fab" id="nav-sell"><span class="nav-ic">＋</span><span>بيع</span></button>
+    <button data-nav="products" class="nav-btn"><span class="nav-ic">📦</span><span>الأصناف</span></button>
+    <button data-nav="accounts" class="nav-btn"><span class="nav-ic">👥</span><span>الحسابات</span></button>
+  </nav>
+</div>
+
+<div id="modal-wrap" class="hidden">
+  <div id="modal-overlay"></div>
+  <div id="modal-card">
+    <div id="modal-head"><span id="modal-title"></span><button id="modal-x" class="icon-btn">✕</button></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+<input type="file" id="import-file" accept=".json,application/json" class="hidden">
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script></body>
+</html>
