@@ -6,6 +6,7 @@ var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function plain(s){return String(s==null?'':s).replace(/<svg[\s\S]*?<\/svg>/g,'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim()}
 function num(v){v=parseFloat(String(v).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}));return isNaN(v)?0:v}
 function money(n){n=Math.round((n||0)*100)/100;return n.toLocaleString('en-US',{maximumFractionDigits:2})+' ج.م'}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
@@ -36,8 +37,8 @@ var meta={w:null,r:null};
 function genDK(){return crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt'])}
 function wrapDK(dk,kek){var iv=crypto.getRandomValues(new Uint8Array(12));return crypto.subtle.wrapKey('raw',dk,kek,{name:'AES-GCM',iv:iv}).then(function(w){return {i:b64(iv),d:b64(w)}})}
 function unwrapDK(w,kek){return crypto.subtle.unwrapKey('raw',unb64(w.d),kek,{name:'AES-GCM',iv:unb64(w.i)},{name:'AES-GCM',length:256},true,['encrypt','decrypt'])}
-function encryptNow(){if(!cryptoKey)return Promise.resolve();var iv=crypto.getRandomValues(new Uint8Array(12));var data=new TextEncoder().encode(JSON.stringify(db));
- return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},cryptoKey,data).then(function(ct){try{localStorage.setItem(EK,JSON.stringify({v:2,s:b64(saltB),i:b64(iv),d:b64(ct),w:meta.w,r:meta.r}))}catch(e){try{toast('<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 9v5M12 17h.01"/></svg> مفيش مساحة للحفظ. خد نسخة احتياطية حالاً')}catch(e2){}}})}
+function encryptNow(){if(!cryptoKey)return Promise.resolve();var mw=meta.w,mr=meta.r;var iv=crypto.getRandomValues(new Uint8Array(12));var data=new TextEncoder().encode(JSON.stringify(db));
+ return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},cryptoKey,data).then(function(ct){try{localStorage.setItem(EK,JSON.stringify({v:2,s:b64(saltB),i:b64(iv),d:b64(ct),w:mw,r:mr}))}catch(e){try{toast('<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 9v5M12 17h.01"/></svg> مفيش مساحة للحفظ. خد نسخة احتياطية حالاً')}catch(e2){}}})}
 function save(){if(!cryptoKey)return;clearTimeout(saveT);saveT=setTimeout(encryptNow,150);if(db&&db.settings&&db.settings.sync&&db.settings.sync.url){clearTimeout(saveST);saveST=setTimeout(function(){syncPush().catch(function(){})},2500)}}
 window.addEventListener('pagehide',function(){clearTimeout(saveT);encryptNow()});
 function decData(dk,raw){return crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(raw.i)},dk,unb64(raw.d))}
@@ -129,7 +130,7 @@ var hiddenAt=0;document.addEventListener('visibilitychange',function(){if(docume
 
 /* ===== notifications (owner) ===== */
 function notify(type,title,body,flag){
- var n={id:uid(),ts:Date.now(),type:type,title:title,body:body,read:false};
+ title=plain(title);body=plain(body);var n={id:uid(),ts:Date.now(),type:type,title:title,body:body,read:false};
  db.notifs.unshift(n);if(db.notifs.length>300)db.notifs.length=300;save();updateBadge();
  var on=db.settings.notifyOn[flag||type];
  if(on!==false&&window.AndroidApp&&window.AndroidApp.notify){try{window.AndroidApp.notify(title,body)}catch(e){}}
@@ -476,7 +477,7 @@ routes.notifs=function(v){
  setTitle('الإشعارات','كل حاجة بتحصل في المحل',true);
  db.notifs.forEach(function(n){n.read=true});save();updateBadge();
  var col={sale:'#10b981',purchase:'#3b82f6',payment:'#f59e0b',expense:'#ef4444',lowstock:'#ef4444',debt:'#f59e0b',stock:'#6b7280',daily:'#8b5cf6'};
- v.innerHTML=db.notifs.length?db.notifs.map(function(n){return '<div class="notif-item"><div class="dot" style="background:'+(col[n.type]||'#999')+'"></div><div class="grow"><div class="bold small">'+esc(n.title)+'</div><div class="muted">'+esc(n.body)+'</div><div class="muted" style="font-size:11px;margin-top:3px">'+fdate(n.ts)+'</div></div></div>'}).join(''):'<div class="empty"><span class="big"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15V10a6 6 0 10-12 0v5l-2 3h16z"/><path d="M10 21a2 2 0 004 0"/></svg></span>لسه مفيش إشعارات</div>'};
+ v.innerHTML=db.notifs.length?db.notifs.map(function(n){return '<div class="notif-item"><div class="dot" style="background:'+(col[n.type]||'#999')+'"></div><div class="grow"><div class="bold small">'+esc(plain(n.title))+'</div><div class="muted">'+esc(plain(n.body))+'</div><div class="muted" style="font-size:11px;margin-top:3px">'+fdate(n.ts)+'</div></div></div>'}).join(''):'<div class="empty"><span class="big"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15V10a6 6 0 10-12 0v5l-2 3h16z"/><path d="M10 21a2 2 0 004 0"/></svg></span>لسه مفيش إشعارات</div>'};
 
 /* ===== MORE / SETTINGS ===== */
 routes.more=function(v){
