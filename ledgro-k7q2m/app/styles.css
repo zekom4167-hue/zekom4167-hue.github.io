@@ -239,3 +239,14 @@ body.print-mode .inv-paper{box-shadow:none;max-width:100%;margin:0}
   #app{display:block!important;height:auto}
   #topbar,#bottomnav{display:none!important}
 }
+
+/* employee mode: clear visual difference, no profit numbers */
+body.emp-mode #topbar{background:linear-gradient(135deg,#b45309,#d97706)}
+body.emp-mode #tb-sub::after{content:' · وضع الموظف'}
+
+/* chosen shop badge */
+.doc-logo img{width:58px;height:58px;display:block}
+.hero-row{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.hero-logo{width:42px;height:42px;border-radius:50%;background:#fff;flex:none}
+.doc-mng{font-size:11px;color:#047857;font-weight:700;margin-top:2px}
+.h-mng{font-size:12px;opacity:.9;margin-top:2px}
