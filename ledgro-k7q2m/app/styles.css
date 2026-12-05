@@ -250,3 +250,4 @@ body.emp-mode #tb-sub::after{content:' · وضع الموظف'}
 .hero-logo{width:42px;height:42px;border-radius:50%;background:#fff;flex:none}
 .doc-mng{font-size:11px;color:#047857;font-weight:700;margin-top:2px}
 .h-mng{font-size:12px;opacity:.9;margin-top:2px}
+.doc-pay{font-size:10px;color:#374151;margin-top:8px;background:#f6f7f8;border-radius:6px;padding:5px 8px;text-align:center}
