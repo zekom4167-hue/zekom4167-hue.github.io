@@ -263,3 +263,7 @@ body.emp-mode #tb-sub::after{content:' · وضع الموظف'}
 .mm-name b{color:#4b5563;font-weight:700}
 .mm-sep{color:#c7ccd3;margin:0 3px}
 @media print{.mm-foot{display:none!important}}
+.ic{width:1.15em;height:1.15em;display:inline-block;vertical-align:-0.2em;flex:none}
+.nav-ic .ic{width:23px;height:23px}
+.nav-fab .nav-ic .ic{width:24px;height:24px;stroke-width:2.4}
+.icon-btn .ic{width:20px;height:20px}
