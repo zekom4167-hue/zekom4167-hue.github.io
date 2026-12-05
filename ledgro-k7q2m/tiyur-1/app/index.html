@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>حسابات المحل</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#047857">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="tb-right">
+      <button id="tb-back" class="icon-btn hidden" aria-label="رجوع"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+      <div>
+        <div id="tb-title">حسابات المحل</div>
+        <div id="tb-sub" class="tb-sub"></div>
+      </div>
+    </div>
+    <div class="tb-left">
+      <button id="tb-bell" class="icon-btn" aria-label="الإشعارات"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15V10a6 6 0 10-12 0v5l-2 3h16z"/><path d="M10 21a2 2 0 004 0"/></svg><span id="bell-badge" class="badge hidden"></span></button>
+      <button id="tb-more" class="icon-btn" aria-label="المزيد"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+    </div>
+  </header>
+
+  <main id="view"></main>
+
+  <nav id="bottomnav">
+    <button data-nav="home" class="nav-btn"><span class="nav-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span><span>الرئيسية</span></button>
+    <button data-nav="invoices" class="nav-btn"><span class="nav-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><span>الفواتير</span></button>
+    <button data-nav="sale" class="nav-btn nav-fab" id="nav-sell"><span class="nav-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span>بيع</span></button>
+    <button data-nav="products" class="nav-btn"><span class="nav-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg></span><span>الأصناف</span></button>
+    <button data-nav="accounts" class="nav-btn"><span class="nav-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.2 2.5-5.2 5.5-5.2s5.5 2 5.5 5.2"/><circle cx="17.5" cy="9.5" r="2.3"/><path d="M16 14.6c2.6 0 4.5 1.7 4.5 4.4"/></svg></span><span>الحسابات</span></button>
+  </nav>
+</div>
+
+<div id="modal-wrap" class="hidden">
+  <div id="modal-overlay"></div>
+  <div id="modal-card">
+    <div id="modal-head"><span id="modal-title"></span><button id="modal-x" class="icon-btn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+<input type="file" id="import-file" accept=".json,application/json" class="hidden">
+<script src="app.js"></script>
+</body>
+</html>
