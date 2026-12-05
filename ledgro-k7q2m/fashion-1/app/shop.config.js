@@ -1,3 +1,3 @@
 window.__SHOPCFG={ns:'fashion',unit:'قطعة',cat:'عام',items:[],
- shop:{name:'Fashion',owner:'',manager:'مدير المحل أشرف غازي',manage:'تحت إدارة الدكتور جمال محمود غازي',
-  phone:'',mobiles:'',wallet:'01145071416',instapay:'01145071416',insta:'01145071416',address:''}};
+ shop:{name:'Fashion',owner:'عبد القادر',manager:'',manage:'',
+  phone:'',mobiles:'',wallet:'',instapay:'',insta:'',address:''}};
