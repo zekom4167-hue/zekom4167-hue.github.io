@@ -224,12 +224,13 @@ routes.home=function(v){
  var noPrice=db.products.filter(function(p){return !(p.price>0)});
  if(noPrice.length){h+='<div class="card" style="background:#fffbeb"><div class="bold mb8"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M7 12h10"/></svg> '+noPrice.length+' صنف محتاج سعر</div><p class="muted small mb8">صاحب المحل هو اللي يحدد أسعار الأصناف. اضغط على الصنف واكتب سعره.</p><div class="row" style="flex-wrap:wrap;gap:6px">'+noPrice.slice(0,6).map(function(p){return '<button class="btn btn-line btn-sm" data-np="'+p.id+'">'+esc(p.name)+'</button>'}).join('')+'</div></div>'}
  if(low.length){h+='<div class="card"><div class="bold mb8"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 9v5M12 17h.01"/></svg> محتاجة تتجدد</div>'+low.slice(0,5).map(function(p){return '<div class="rpt-row"><span>'+esc(p.name)+'</span><span class="red bold">'+p.stock+' '+esc(p.unit||'')+'</span></div>'}).join('')+'</div>'}
+ h+='<div class="card owner-cta"><div class="row" style="align-items:center;gap:12px"><span class="oc-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg></span><span class="grow"><span class="bold" style="display:block">لوحة صاحب المحل</span><span class="muted small">مبيعات وربح وتنبيهات ومحتاج انتباهك في شاشة واحدة</span></span><button class="btn btn-p btn-sm" id="hm-owner">افتح</button></div></div>';
  h+=chart7();
  var recent=db.sales.slice(-4).reverse();
  h+='<div class="page-title">آخر العمليات</div>';
  h+=recent.length?recent.map(saleRow).join(''):'<div class="empty"><span class="big"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span>لسه مفيش مبيعات. دوس على زرار + بيع</div>';
  v.innerHTML=h;
- $$('.qa',v).forEach(function(b){b.onclick=function(){go(b.dataset.go,null,true)}});$$('[data-np]',v).forEach(function(b){b.onclick=function(){productForm(byId(db.products,b.dataset.np))}});bindHp(v);
+ $$('.qa',v).forEach(function(b){b.onclick=function(){go(b.dataset.go,null,true)}});if($('#hm-owner',v))$('#hm-owner',v).onclick=function(){go('owner',null,true)};$$('[data-np]',v).forEach(function(b){b.onclick=function(){productForm(byId(db.products,b.dataset.np))}});bindHp(v);
  bindRows(v);
  if(!db.products.length){var c=document.createElement('div');c.className='card';c.innerHTML='<div class="bold mb8">ابدأ في 3 خطوات</div><p class="muted mb8">1) اضبط بيانات المحل من <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="17" r="2"/></svg>  2) ضيف أصنافك  3) اعمل أول فاتورة بيع</p><button class="btn btn-p" id="st-add">ضيف أول صنف</button>';v.insertBefore(c,v.children[1]);$('#st-add',c).onclick=function(){productForm()}}
 };
@@ -492,7 +493,7 @@ routes.more=function(v){
  (db.zones.length?db.zones.map(function(z){return '<div class="row mb8"><input class="input grow" data-zn="'+z.id+'" value="'+esc(z.name)+'"><input class="input" style="width:92px" type="number" inputmode="decimal" data-zf="'+z.id+'" value="'+z.fee+'"><button class="icon-btn" style="background:#fee2e2;color:#dc2626;width:34px;height:34px;flex:none" data-zd="'+z.id+'"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'}).join(''):'<div class="muted center small">مفيش مناطق لسه</div>')+
  '<button class="btn btn-line mt8" id="z-add"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> منطقة جديدة</button></div>'+
  '<div class="card"><div class="bold mb8">الموظفين والصلاحيات</div><p class="muted mb8">المدير يشوف كل حاجة ويعدّل. الموظف يسجل بس ومش شايف أرباح ولا تقارير ولا حسابات.</p><button class="btn btn-line mb8" id="m-ct"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2A17 17 0 013 6a2 2 0 012-2z"/></svg> الشكاوى والتواصل</button><button class="btn btn-line mb8" id="m-stf"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c0-3.2 2.5-5.2 5.5-5.2s5.5 2 5.5 5.2"/><circle cx="17.5" cy="9.5" r="2.3"/><path d="M16 14.6c2.6 0 4.5 1.7 4.5 4.4"/></svg> إدارة الموظفين</button><button class="btn btn-line mb8" id="m-emp"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg> دخول بوضع الموظف</button></div>'+
- '<div class="card"><button class="btn btn-line mb8" id="m-pw"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="4"/><path d="M11 11l8 8M16 16l2-2M14 14l2-2"/></svg> تغيير كلمة السر</button><button class="btn btn-line mb8" id="m-rk"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 18L18 6"/></svg> مفتاح الاسترجاع (إنشاء مفتاح جديد)</button><button class="btn btn-grey mb8" id="m-lk"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V8a4 4 0 018 0v2"/></svg> قفل التطبيق الآن</button><button class="btn btn-red" id="m-rs">مسح كل البيانات</button></div><div class="center muted">حسابات المحل · الإصدار 4.0</div>';
+ '<div class="card"><button class="btn btn-line mb8" id="m-own">لوحة صاحب المحل</button><button class="btn btn-line mb8" id="m-pw"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="4"/><path d="M11 11l8 8M16 16l2-2M14 14l2-2"/></svg> تغيير كلمة السر</button><button class="btn btn-line mb8" id="m-rk"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 18L18 6"/></svg> مفتاح الاسترجاع (إنشاء مفتاح جديد)</button><button class="btn btn-grey mb8" id="m-lk"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V8a4 4 0 018 0v2"/></svg> قفل التطبيق الآن</button><button class="btn btn-red" id="m-rs">مسح كل البيانات</button></div><div class="center muted">حسابات المحل · الإصدار 4.0</div>';
  if($('#sy-on')){$('#sy-on').onclick=function(){var c=syncState();c.url=$('#sy-u').value.trim();c.key=$('#sy-k').value.trim();c.shop=$('#sy-s').value.trim();c.code=$('#sy-c').value.trim();save();syncOn()};
   $('#sy-off').onclick=syncOff}
  $('#m-ok').onclick=function(){s.name=$('#m-n').value.trim()||'محلي';s.owner=$('#m-o').value.trim();s.phone=$('#m-p').value.trim();s.address=$('#m-a').value.trim();s.manage=$('#m-mng').value.trim();s.manager=$('#m-mgr').value.trim();s.insta=$('#m-ig').value.trim();s.wallet=$('#m-wl').value.trim();s.mobiles=$('#m-mb').value.trim();s.instapay=$('#m-ip').value.trim();s.logo=$('#m-lg').value;s.taxRate=num($('#m-t').value);s.lowDefault=num($('#m-l').value);db.settings.bigSale=num($('#m-b').value);save();notify('settings','<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="17" r="2"/></svg> اتعدلت بيانات المحل',s.name,'settings');toast('اتحفظ')};
@@ -504,11 +505,106 @@ routes.more=function(v){
  $$('[data-zn]',v).forEach(function(e){e.onchange=function(){var z=byId(db.zones,e.dataset.zn);if(z){z.name=e.value.trim();save()}}});
  $$('[data-zf]',v).forEach(function(e){e.onchange=function(){var z=byId(db.zones,e.dataset.zf);if(z){z.fee=num(e.value);save()}}});
  $$('[data-zd]',v).forEach(function(e){e.onclick=function(){db.zones=db.zones.filter(function(z){return z.id!==e.dataset.zd});save();render()}});
- $('#m-pw').onclick=changePw;$('#m-rk').onclick=function(){requirePw(function(){makeRecovery(showKeyModal)})};
+ $('#m-own').onclick=function(){go('owner',null,true)};$('#m-pw').onclick=changePw;$('#m-rk').onclick=function(){requirePw(function(){makeRecovery(showKeyModal)})};
  $('#m-im').onclick=function(){$('#import-file').click()};
  $('#import-file').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d.shop||!d.products)throw 0;db=d;norm();save();toast('تم الاستيراد');goTab('home')}catch(e){toast('الملف غير صالح')}};r.readAsText(f)};
  $('#m-lk').onclick=lockNow;
  $('#m-rs').onclick=function(){confirmPw('هتمسح كل الأصناف والفواتير والحسابات. متأكد؟','امسح كل حاجة',function(){var id_=EK==='mahal_enc_v1'?'main':EK.replace('mahal_enc_p_','');localStorage.removeItem(EK);localStorage.setItem(PK,JSON.stringify(profs().filter(function(p){return p.id!==id_})));cryptoKey=null;db=fresh();showLock()})}};
+
+/* ===== OWNER DASHBOARD ===== */
+function ownerStats(){
+ var t0=startOfDay(),t1=t0+DAY,m0=startOfMonth(),now=Date.now();
+ var prevM0=(function(){var d=new Date(m0);d.setMonth(d.getMonth()-1);return d.getTime()})();
+ var prevTo=prevM0+(now-m0);
+ var ts=periodSales(t0,t1),ms=periodSales(m0,now+1),ps=periodSales(prevM0,prevTo);
+ var agg=function(list){var rev=0,pr=0;list.forEach(function(s){rev+=eff(s);pr+=saleProfit(s)});return{rev:rev,pr:pr,cnt:list.length,avg:list.length?rev/list.length:0}};
+ var A=agg(ts),M=agg(ms),P=agg(ps);
+ var expT=db.expenses.filter(function(e){return e.ts>=t0&&e.ts<t1}).reduce(function(x,e){return x+e.amount},0);
+ var expM=db.expenses.filter(function(e){return e.ts>=m0}).reduce(function(x,e){return x+e.amount},0);
+ var owed=0;db.customers.forEach(function(c){var b=custBal(c.id);if(b>0)owed+=b});
+ var weOwe=0;db.suppliers.forEach(function(c){var b=supBal(c.id);if(b>0)weOwe+=b});
+ var due=0,dueN=0;db.sales.forEach(function(s){if(s.void)return;var d=eff(s)-s.paid;if(d>0.009){due+=d;dueN++}});
+ var noPrice=db.products.filter(function(p){return !(p.price>0)}).length;
+ var lows=db.products.filter(function(p){var l=p.low==null?(db.shop.lowDefault||5):p.low;return p.stock<=l});
+ var pm={};ms.forEach(function(s){s.items.forEach(function(i){var o=pm[i.name]||(pm[i.name]={q:0,r:0});o.q+=i.qty;o.r+=i.qty*i.price})});
+ var top=Object.keys(pm).map(function(k){return{n:k,q:pm[k].q,r:pm[k].r}}).sort(function(a,b){return b.r-a.r}).slice(0,4);
+ var pc={};ms.forEach(function(s){if(!s.customerId)return;var c=byId(db.customers,s.customerId);if(!c)return;var o=pc[c.id]||(pc[c.id]={n:c.name,r:0,c:0});o.r+=eff(s);o.c++});
+ var topC=Object.keys(pc).map(function(k){return pc[k]}).sort(function(a,b){return b.r-a.r}).slice(0,3);
+ var delta=P.rev>0?Math.round((M.rev-P.rev)/P.rev*100):null;
+ return {A:A,M:M,P:P,expT:expT,expM:expM,owed:owed,weOwe:weOwe,due:due,dueN:dueN,noPrice:noPrice,lows:lows,top:top,topC:topC,delta:delta};
+}
+function deltaChip(d){if(d==null)return '';var up=d>=0;return '<span class="delta '+(up?'up':'down')+'">'+(up?'+':'−')+Math.abs(d)+'%</span>'}
+function ownerReportText(){
+ var st=ownerStats(),L=[];
+ L.push('تقرير محلك — '+(db.shop.name||''));
+ L.push(arDate(Date.now()));
+ L.push('');
+ L.push('مبيعات اليوم: '+money(st.A.rev)+' ('+st.A.cnt+' فاتورة)');
+ L.push('صافي ربح اليوم: '+money(st.A.pr-st.expT));
+ L.push('مبيعات الشهر: '+money(st.M.rev));
+ L.push('صافي ربح الشهر: '+money(st.M.pr-st.expM));
+ L.push('متوسط الفاتورة: '+money(st.M.avg));
+ L.push('');
+ L.push('ليك عند العملاء: '+money(st.owed));
+ L.push('عليك للموردين: '+money(st.weOwe));
+ if(st.dueN)L.push('فواتير فيها متبقي: '+st.dueN+' ('+money(st.due)+')');
+ if(st.noPrice)L.push('أصناف محتاجة سعر: '+st.noPrice);
+ if(st.lows.length)L.push('أصناف قاربت تخلص: '+st.lows.length);
+ return L.join('\n');
+}
+function copyText(t){
+ var ok=function(){toast('اتنسخ التقرير')};
+ var fb=function(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast('مقدرتش أنسخ')}document.body.removeChild(a)};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb();
+}
+routes.owner=function(v){
+ setTitle('لوحة صاحب المحل','كل أرقام المحل في شاشة واحدة',true);
+ var st=ownerStats();
+ var ICO={
+  cart:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l3 10h10l2-7H7"/></svg>',
+  chart:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg>',
+  cal:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  avg:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h4"/></svg>',
+  tag:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M7 12h10"/></svg>',
+  warn:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 9v5M12 17h.01"/></svg>',
+  doc:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>',
+  user:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>',
+  truck:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V9l6 4V9l6 4V6l6 3v11z"/></svg>',
+  share:'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7"/><path d="M12 3v12M8 7l4-4 4 4"/></svg>'
+ };
+ var tile=function(ic,bg,k,val,sub){return '<div class="kpi"><div class="kpi-ic" style="background:'+bg+'">'+ic+'</div><div class="kpi-k">'+k+'</div><div class="kpi-v">'+val+'</div>'+(sub?'<div class="kpi-s">'+sub+'</div>':'')+'</div>'};
+ var h='';
+ h+='<div class="kpi-grid">'+
+  tile(ICO.cart,'#d1fae5','مبيعات اليوم',money(st.A.rev),st.A.cnt+' فاتورة')+
+  tile(ICO.chart,'#ede9fe','صافي ربح اليوم',pv(money(st.A.pr-st.expT)),st.expT?'بعد مصاريف '+money(st.expT):'مفيش مصاريف النهاردة')+
+  tile(ICO.cal,'#dbeafe','مبيعات الشهر',money(st.M.rev),deltaChip(st.delta)+(st.delta==null?'':' عن الشهر اللي فات'))+
+  tile(ICO.avg,'#fef3c7','متوسط الفاتورة',money(st.M.avg),st.M.cnt+' فاتورة الشهر ده')+
+ '</div>';
+ h+='<div class="card"><div class="bold mb8">الشهر ده</div>'+
+  '<div class="rpt-row"><span>إجمالي المبيعات</span><b>'+money(st.M.rev)+'</b></div>'+
+  '<div class="rpt-row"><span>مجمل الربح</span><b class="green">'+pv(money(st.M.pr))+'</b></div>'+
+  '<div class="rpt-row"><span>المصروفات</span><b class="red">'+money(st.expM)+'</b></div>'+
+  '<div class="rpt-row"><span><b>صافي الربح</b></span><b class="'+(st.M.pr-st.expM>=0?'green':'red')+'">'+pv(money(st.M.pr-st.expM))+'</b></div></div>';
+ var att=[];
+ if(st.noPrice)att.push({bg:'#fffbeb',ic:ICO.tag,t:st.noPrice+' صنف من غير سعر',s:'حدد سعرهم عشان يبيعوا',go:'products'});
+ if(st.lows.length)att.push({bg:'#fee2e2',ic:ICO.warn,t:st.lows.length+' صنف قارب يخلص',s:'أولهم: '+st.lows.slice(0,2).map(function(p){return p.name}).join(' و '),go:'products'});
+ if(st.dueN)att.push({bg:'#fef3c7',ic:ICO.doc,t:st.dueN+' فاتورة فيها متبقي',s:money(st.due)+' لسه ما اتحصّلوش',go:'invoices'});
+ if(st.owed>0)att.push({bg:'#dbeafe',ic:ICO.user,t:'ليك عند العملاء',s:money(st.owed),go:'accounts'});
+ if(st.weOwe>0)att.push({bg:'#f3f4f6',ic:ICO.truck,t:'عليك للموردين',s:money(st.weOwe),go:'accounts'});
+ h+='<div class="card"><div class="bold mb8">محتاج انتباهك</div>'+(att.length?att.map(function(a){
+   return '<button class="att" data-go="'+a.go+'"><span class="att-ic" style="background:'+a.bg+'">'+a.ic+'</span><span class="grow"><span class="att-t">'+a.t+'</span><span class="att-s">'+a.s+'</span></span><span class="att-ar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></span></button>'
+  }).join(''):'<div class="muted center" style="padding:12px">كل حاجة تمام — مفيش تنبيهات</div>')+'</div>';
+ h+='<div class="card"><div class="bold mb8">الأكثر مبيعًا الشهر ده</div>'+(st.top.length?st.top.map(function(t){return '<div class="rpt-row"><span>'+esc(t.n)+' <span class="muted">('+t.q+')</span></span><b>'+money(t.r)+'</b></div>'}).join(''):'<div class="muted center" style="padding:10px">لسه مفيش مبيعات الشهر ده</div>')+'</div>';
+ if(st.topC.length)h+='<div class="card"><div class="bold mb8">أكبر العملاء الشهر ده</div>'+st.topC.map(function(c){return '<div class="rpt-row"><span>'+esc(c.n)+' <span class="muted">('+c.c+' فاتورة)</span></span><b>'+money(c.r)+'</b></div>'}).join('')+'</div>';
+ h+='<div class="card"><div class="bold mb8">تقرير النهاردة</div><p class="muted small mb8">ملخص جاهز تبعته لنفسك أو لأي حد.</p><div class="btn-row"><button class="btn btn-p" id="ow-rep">'+ICO.share+' اعرض التقرير</button><button class="btn btn-line" id="ow-all">التقارير الكاملة</button></div></div>';
+ v.innerHTML=h;
+ $$('.att',v).forEach(function(b){b.onclick=function(){go(b.dataset.go,null,true)}});
+ $('#ow-all',v).onclick=function(){go('reports',null,true)};
+ $('#ow-rep',v).onclick=function(){
+  var txt=ownerReportText();
+  openModal('تقرير النهاردة','<div class="rep-box">'+esc(txt).replace(/\n/g,'<br>')+'</div><div class="btn-row mt12"><button class="btn btn-p" id="rep-cp">انسخ التقرير</button>'+(navigator.share?'<button class="btn btn-line" id="rep-sh">ابعته</button>':'')+'</div>',function(b){$('#rep-cp',b).onclick=function(){copyText(txt)};if($('#rep-sh',b))$('#rep-sh',b).onclick=function(){try{navigator.share({title:'تقرير '+(db.shop.name||''),text:txt})}catch(e){copyText(txt)}}});
+ };
+};
 
 /* ===== daily summary ===== */
 function backupNag(){var lb=db.settings.lastBackup||0,fn=db.settings.firstUse;if(!fn){db.settings.firstUse=Date.now();save();return}if(Date.now()-Math.max(lb,fn)>7*864e5&&Date.now()-(db.settings.lastNag||0)>864e5){db.settings.lastNag=Date.now();notify('settings','<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h12l4 4v12H4z"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg> خد نسخة احتياطية','عدى أسبوع من آخر نسخة. من الإعدادات اختار تصدير نسخة احتياطية.','settings')}}
