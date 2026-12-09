@@ -307,3 +307,26 @@ body.emp-mode #tb-sub::after{content:' · وضع الموظف'}
 .att-ar{color:#c7ccd3;flex:none}
 .att-ar .ic{width:15px;height:15px}
 .rep-box{background:#f9fafb;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:12.5px;line-height:1.85;color:#111827;white-space:normal}
+
+/* ===== chips (quick size / color / filters) ===== */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chip-btn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;
+  font-family:inherit;color:var(--ink);line-height:1}
+.chip-btn.on{background:#047857;border-color:#047857;color:#fff;font-weight:700}
+.chip-btn:active{background:#ecfdf5;border-color:#047857}
+
+/* ===== barcode labels (A4 sheet) ===== */
+.lbl-sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.lbl-sheet.sm{grid-template-columns:repeat(4,1fr)}
+.lbl{border:1px dashed #d1d5db;border-radius:6px;padding:5px 4px;text-align:center;background:#fff;
+  break-inside:avoid;page-break-inside:avoid}
+.lbl-n{font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbl-v{font-size:10px;color:#4b5563;min-height:13px}
+.lbl .bc128{display:block;margin:2px 0;fill:#000}
+.lbl-b{font-size:9px;direction:ltr;letter-spacing:.4px;font-family:monospace}
+.lbl-p{font-size:11px;font-weight:700;margin-top:1px}
+@media print{
+  .lbl-sheet{grid-template-columns:repeat(3,1fr);gap:4px;margin-top:0}
+  .lbl-sheet.sm{grid-template-columns:repeat(4,1fr)}
+  .lbl{border:1px solid #e5e7eb}
+}
