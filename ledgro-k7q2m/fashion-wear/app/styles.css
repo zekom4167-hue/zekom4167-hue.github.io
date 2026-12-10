@@ -149,7 +149,7 @@ body.print-mode #topbar,body.print-mode #bottomnav,body.print-mode .no-print{dis
 body.print-mode #view{padding:0;overflow:visible}
 body.print-mode .inv-paper{box-shadow:none;max-width:100%;margin:0}
 @media print{
-  #topbar,#bottomnav,.no-print{display:none!important}
+  #topbar,#bottomnav,#apps-foot,.no-print{display:none!important}
   #view{padding:0;overflow:visible}
   .inv-paper{box-shadow:none;max-width:100%;margin:0}
 }
@@ -331,3 +331,11 @@ body.emp-mode #tb-sub::after{content:' · وضع الموظف'}
   .lbl-sheet.sm{grid-template-columns:repeat(4,1fr)}
   .lbl{border:1px solid #e5e7eb}
 }
+
+/* ===== footer link to the apps directory ===== */
+#apps-foot{position:fixed;right:0;left:0;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:19;
+  text-align:right;padding:0 14px;pointer-events:none}
+#apps-foot a{pointer-events:auto;display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;
+  color:var(--green-d);text-decoration:none;background:rgba(255,255,255,.94);border:1px solid var(--line)}
+
+@media (min-width:1000px){ #apps-foot{bottom:10px;right:auto;left:16px;text-align:left} }
