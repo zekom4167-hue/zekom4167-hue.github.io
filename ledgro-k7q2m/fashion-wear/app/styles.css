@@ -333,11 +333,12 @@ body.emp-mode #tb-sub::after{content:' · وضع الموظف'}
 }
 
 /* ===== footer link to the apps directory ===== */
-#apps-foot{position:fixed;right:0;left:0;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:101;
+#apps-foot{position:fixed;right:0;left:0;bottom:calc(68px + env(safe-area-inset-bottom,0px));z-index:19;
   text-align:right;padding:0 14px;pointer-events:none}
 #apps-foot a{pointer-events:auto;display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;
   color:var(--green-d);text-decoration:none;background:rgba(255,255,255,.94);border:1px solid var(--line)}
 body:has(#modal-wrap:not(.hidden)) #apps-foot{display:none}
+body:has(#lock) #apps-foot{z-index:101}
 
 
 @media (min-width:1000px){ #apps-foot{bottom:10px;right:auto;left:16px;text-align:left} }
